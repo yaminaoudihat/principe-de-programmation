@@ -1,0 +1,75 @@
+COURS COMPLET SUR DOCKER
+
+Ce guide regroupe les concepts essentiels pour comprendre, manipuler et déployer des applications avec Docker.
+
+1. INTRODUCTION : POURQUOI DOCKER ?
+-----------------------------------
+Avant Docker, le déploiement se faisait souvent sur des machines virtuelles lourdes. 
+La technologie de conteneurisation a commencé avec les LXC (Linux Containers). 
+Aujourd'hui, Docker permet d'empaqueter une application avec ses dépendances dans une "image" standardisée, garantissant un fonctionnement identique sur n'importe quel environnement.
+
+2. COMMANDES DE BASE
+--------------------
+- docker version : Vérifier la version installée.
+- docker image ls : Lister les images téléchargées.
+- docker ps -a : Lister tous les conteneurs (actifs et inactifs).
+- docker run hello-world : Lancer un conteneur de test.
+
+Cas Pratique Alpine :
+- docker run -it alpine:latest /bin/sh : Lancer Alpine en mode interactif.
+- apk add --no-cache curl : Installer un paquet (ex: curl) à l'intérieur.
+
+Sauvegarde (Méthode export/import) :
+- docker export <ID_CONTENEUR> -o mycontainer.tar
+- docker import mycontainer.tar myimage:v1
+
+3. LA GESTION DES DONNÉES (PERSISTANCE)
+---------------------------------------
+A. Bind Mounts : Relie un dossier hôte à un dossier conteneur.
+   Commande : docker run -it -v /chemin/hote:/chemin/conteneur alpine sh
+B. Volumes Gérés (Recommandé) : Stockage géré par Docker (/var/lib/docker/volumes/).
+   Commandes :
+   - docker volume create monvolume
+   - docker run -it -v monvolume:/data alpine sh
+C. tmpfs : Stockage temporaire en RAM (Linux uniquement).
+
+Exercice MySQL Persistant :
+1. docker volume create mysql_data
+2. docker run -d --name my_sql_db -e MYSQL_ROOT_PASSWORD=root_pass -v mysql_data:/var/lib/mysql mysql:8
+
+4. CRÉER SES IMAGES (DOCKERFILE)
+--------------------------------
+Le Dockerfile est la "recette" pour construire une image.
+
+Instructions clés :
+- FROM : Image de base.
+- WORKDIR : Dossier de travail dans le conteneur.
+- RUN : Exécute une commande à la construction.
+- COPY : Copie des fichiers locaux vers l'image.
+- EXPOSE : Port utilisé par l'app.
+- CMD : Commande de démarrage.
+
+Exemple API Flask :
+Fichier 'Dockerfile' :
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install flask
+COPY app.py .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+Commandes :
+- docker build -t mon-api-flask .
+- docker run -p 4900:5000 mon-api-flask
+
+5. PUBLIER SUR DOCKER HUB
+-------------------------
+1. docker login
+2. docker tag mon-api-flask votre_username/mon-api-flask:v1
+3. docker push votre_username/mon-api-flask:v1
+
+6. DOCKER COMPOSE
+-----------------
+Permet de définir plusieurs services (ex: PHP + API + MySQL) dans un fichier 'docker-compose.yml'.
+Commande : docker-compose up -d
+Note : Attention à bien lier les volumes externes pour ne pas écraser les données importantes (ex: tables étudiants).
